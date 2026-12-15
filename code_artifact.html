@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《鹽來在這裡！》溶解與結晶科學實驗室</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            lab: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 攪拌棒搖動動畫 */
+    @keyframes stirAnimation {
+      0% { transform: rotate(-14deg) translateX(-10px); }
+      50% { transform: rotate(14deg) translateX(10px); }
+      100% { transform: rotate(-14deg) translateX(-10px); }
+    }
+    .stir-active {
+      animation: stirAnimation 0.4s ease-in-out 3;
+      transform-origin: 180px 25px;
+    }
+
+    /* 水分子微觀布朗運動 */
+    @keyframes floatMolecule {
+      0%, 100% { transform: translate(0px, 0px); }
+      33% { transform: translate(4px, -5px); }
+      66% { transform: translate(-4px, 3px); }
+    }
+    .molecule-drift {
+      animation: floatMolecule 3.2s infinite ease-in-out;
+    }
+    .molecule-drift-alt {
+      animation: floatMolecule 2.7s infinite ease-in-out reverse;
+    }
+
+    /* 波美比重計浮動動畫 */
+    @keyframes hydrometerBob {
+      0%, 100% { transform: translateY(var(--hydro-y, 0px)) rotate(-0.8deg); }
+      50% { transform: translateY(calc(var(--hydro-y, 0px) - 4px)) rotate(0.8deg); }
+    }
+    .hydro-bob {
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: hydrometerBob 2.4s infinite ease-in-out;
+    }
+
+    /* 徽章解鎖彈出 */
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      75% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .badge-pop {
+      animation: popIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 列印證書專用樣式 */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableCertificate, #printableCertificate * {
+        visibility: visible;
+      }
+      #printableCertificate {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-900 antialiased selection:bg-lab-200 selection:text-lab-900">
+
+  <!-- ==================== 頂部固定導覽與教師控制台 ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-lab-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 實驗室標題 -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchStage('home')">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lab-500 to-lab-700 flex items-center justify-center text-white shadow-md shrink-0">
+            <!-- 燒杯與晶格圖示 SVG -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 3h6M10 3v5.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 8.5V3" />
+              <circle cx="10" cy="16" r="1.2" fill="currentColor" />
+              <circle cx="14" cy="14" r="1.2" fill="currentColor" />
+              <circle cx="13" cy="17.5" r="1.2" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">公視《下課花路米 1090》</span>
+              <span class="text-xs font-bold text-slate-500">國小中年級自然科學・溶解單元</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-black text-lab-900 tracking-tight">《鹽來在這裡！》溶解與結晶科學實驗室</h1>
+          </div>
+        </div>
+
+        <!-- 右上角工具列：音效切換 & 教師投影模式 -->
+        <div class="flex items-center gap-2">
+          <button id="soundBtn" onclick="toggleSound()" class="px-3.5 py-2.5 rounded-xl bg-lab-50 hover:bg-lab-100 text-lab-800 text-xs sm:text-sm font-black border border-lab-200 transition active:scale-95 flex items-center gap-1.5">
+            <span id="soundIcon">🔊</span>
+            <span id="soundText" class="hidden sm:inline">音效開啟</span>
+          </button>
+          <button id="teacherModeBtn" onclick="toggleTeacherProjectionMode()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-black shadow-sm transition active:scale-95 flex items-center gap-1.5">
+            <span>👩‍🏫</span>
+            <span id="teacherModeLabel">教師投影模式（一鍵解鎖全關卡）</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 探究進度條與徽章狀態 -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex-1">
+          <div class="flex justify-between text-xs font-black text-slate-600 mb-1">
+            <span>🔬 科學探究進度（POE 實驗認證）</span>
+            <span id="overallProgressText" class="text-lab-700">已完成 0 / 5 個實驗模組</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div id="overallProgressBar" class="h-full bg-gradient-to-r from-lab-500 via-sky-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 五大模組快速狀態點 -->
+        <div class="flex items-center gap-1.5 self-end sm:self-center text-xs font-black">
+          <span id="pill-1" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200">1.微觀</span>
+          <span id="pill-2" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200">2.飽和</span>
+          <span id="pill-3" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200">3.案例</span>
+          <span id="pill-4" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200">4.比重</span>
+          <span id="pill-5" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200">5.認證</span>
+        </div>
+      </div>
+
+      <!-- 五大關卡導覽按鈕列 (平板友善大按鈕) -->
+      <nav class="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="實驗室關卡導覽">
+        <button onclick="switchStage('home')" id="nav-home" class="stage-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-lab-600 text-white shadow-xs transition">
+          🏠 首頁與 POE 導覽
+        </button>
+        <button onclick="switchStage('stage1')" id="nav-stage1" class="stage-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-white text-slate-700 hover:bg-lab-50 border border-slate-200 transition">
+          🔬 關卡一：微觀顯微鏡
+        </button>
+        <button onclick="switchStage('stage2')" id="nav-stage2" class="stage-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-white text-slate-700 hover:bg-lab-50 border border-slate-200 transition">
+          🧪 關卡二：飽和濃度挑戰
+        </button>
+        <button onclick="switchStage('stage3')" id="nav-stage3" class="stage-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-white text-slate-700 hover:bg-lab-50 border border-slate-200 transition">
+          🌍 關卡三：自然界溶解與析出
+        </button>
+        <button onclick="switchStage('stage4')" id="nav-stage4" class="stage-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-white text-slate-700 hover:bg-lab-50 border border-slate-200 transition">
+          ⚖️ 關卡四：波美比重計浮力
+        </button>
+        <button onclick="switchStage('stage5')" id="nav-stage5" class="stage-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-white text-slate-700 hover:bg-lab-50 border border-slate-200 transition">
+          🎓 關卡五：小小科學家認證
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區域 ==================== -->
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== 模組 0：首頁與 POE 探究引導 ==================== -->
+    <section id="view-home" class="space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-lab-100">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-lab-100 text-lab-900 text-xs sm:text-sm font-black">
+              <span>🔍 國小中年級自然科學探究</span>
+              <span>•</span>
+              <span>溶解現象與結晶析出</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+              跟着小兵與湘涵，<br class="hidden sm:inline" />破解水與鹽「躲貓貓」的科學秘密！
+            </h2>
+            <p class="text-slate-700 text-base sm:text-lg leading-relaxed">
+              把白色的鹽巴放進清澈的水裡攪一攪，鹽巴就「看不見」了！它真的消失不見了嗎？一杯水最多能吞下多少鹽？為什麼台南左鎮泥火山的水比海水還鹹，煮乾後又能變回鹽巴？<br/>
+              快跟著 <strong class="text-lab-700">POE 科學探究三步驟（預測 ➔ 觀察 ➔ 解釋）</strong>，進入五大互動實驗室尋找答案！
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="switchStage('stage1')" class="px-6 py-3.5 rounded-2xl bg-lab-600 hover:bg-lab-700 text-white text-base font-black shadow-md transition transform active:scale-95 flex items-center gap-2">
+                <span>🚀 開始進入關卡一：微觀顯微鏡</span>
+              </button>
+              <a href="https://www.youtube.com/watch?v=6KDqNHkvvw0" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border-2 border-rose-200 text-sm sm:text-base font-black transition flex items-center gap-2">
+                <span>🎬 觀看《下課花路米 1090》原片</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 右側：POE 探究學習循環圖解卡片 -->
+          <div class="lg:col-span-5 bg-gradient-to-br from-lab-50 to-amber-50 rounded-3xl p-5 sm:p-6 border-2 border-lab-200 space-y-3">
+            <h3 class="text-base sm:text-lg font-black text-lab-900 flex items-center gap-2">
+              <span>🧭 科學家探究三步驟（POE 教學法）</span>
+            </h3>
+            <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-2xs flex items-start gap-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-500 text-white font-black flex items-center justify-center shrink-0">P</span>
+              <div>
+                <div class="font-black text-slate-900 text-sm sm:text-base">1. 預測（Predict）</div>
+                <p class="text-xs sm:text-sm text-slate-600">動手操作前，先根據生活經驗猜猜看會發生什麼變化。</p>
+              </div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-lab-200 shadow-2xs flex items-start gap-3">
+              <span class="w-8 h-8 rounded-xl bg-lab-600 text-white font-black flex items-center justify-center shrink-0">O</span>
+              <div>
+                <div class="font-black text-slate-900 text-sm sm:text-base">2. 觀察（Observe）</div>
+                <p class="text-xs sm:text-sm text-slate-600">操作天平、顯微鏡、燒杯與波美比重計，仔細記錄數據與現象。</p>
+              </div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-2xs flex items-start gap-3">
+              <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center shrink-0">E</span>
+              <div>
+                <div class="font-black text-slate-900 text-sm sm:text-base">3. 解釋（Explain）</div>
+                <p class="text-xs sm:text-sm text-slate-600">比較預測與實測結果，用「溶解、飽和、析出」說出背後原理！</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 五大關卡學習地圖卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div onclick="switchStage('stage1')" class="cursor-pointer bg-white hover:bg-lab-50/60 rounded-3xl p-5 border-2 border-slate-200 hover:border-lab-500 transition shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-full bg-lab-100 text-lab-800 text-xs font-black">關卡一・溶解本質</span>
+              <span class="text-2xl">🔬</span>
+            </div>
+            <h4 class="text-lg font-black text-slate-900">微觀顯微鏡：鹽巴真的消失了嗎？</h4>
+            <p class="text-sm text-slate-600 mt-1.5">切換巨觀與奈米微觀視野，觀察水分子如何包圍鹽晶格，並用電子天平驗證重量不變！</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-black text-lab-700">
+            <span id="home-badge-1">狀態：待探索</span>
+            <span>點擊進入 ➔</span>
+          </div>
+        </div>
+
+        <div onclick="switchStage('stage2')" class="cursor-pointer bg-white hover:bg-lab-50/60 rounded-3xl p-5 border-2 border-slate-200 hover:border-lab-500 transition shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">關卡二・飽和溶液</span>
+              <span class="text-2xl">🧪</span>
+            </div>
+            <h4 class="text-lg font-black text-slate-900">飽和濃度挑戰：一杯水能吞下多少鹽？</h4>
+            <p class="text-sm text-slate-600 mt-1.5">一匙一匙加鹽進 100 mL 水中，比較海水（4g）、左鎮泥火山水與 36g 飽和沉澱的差別！</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-black text-lab-700">
+            <span id="home-badge-2">狀態：待探索</span>
+            <span>點擊進入 ➔</span>
+          </div>
+        </div>
+
+        <div onclick="switchStage('stage3')" class="cursor-pointer bg-white hover:bg-lab-50/60 rounded-3xl p-5 border-2 border-slate-200 hover:border-lab-500 transition shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">關卡三・溶解與析出</span>
+              <span class="text-2xl">🌍</span>
+            </div>
+            <h4 class="text-lg font-black text-slate-900">自然界的溶解與析出大追蹤</h4>
+            <p class="text-sm text-slate-600 mt-1.5">翻轉卡片並配對七股煮鹽、波蘭鹽礦、左鎮泥火山與海茄苳鹽腺的溶解結晶原理！</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-black text-lab-700">
+            <span id="home-badge-3">狀態：待探索</span>
+            <span>點擊進入 ➔</span>
+          </div>
+        </div>
+
+        <div onclick="switchStage('stage4')" class="cursor-pointer bg-white hover:bg-lab-50/60 rounded-3xl p-5 border-2 border-slate-200 hover:border-lab-500 transition shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-black">關卡四・比重與浮力</span>
+              <span class="text-2xl">⚖️</span>
+            </div>
+            <h4 class="text-lg font-black text-slate-900">波美比重計浮力實驗室</h4>
+            <p class="text-sm text-slate-600 mt-1.5">把波美比重計放進不同濃度的水溶液，觀察溶解的鹽越多，浮力越大、浮得越高的現象！</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-black text-lab-700">
+            <span id="home-badge-4">狀態：待探索</span>
+            <span>點擊進入 ➔</span>
+          </div>
+        </div>
+
+        <div onclick="switchStage('stage5')" class="cursor-pointer bg-white hover:bg-lab-50/60 rounded-3xl p-5 border-2 border-slate-200 hover:border-lab-500 transition shadow-xs flex flex-col justify-between md:col-span-2 lg:col-span-2">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-black">關卡五・總結認證</span>
+              <span class="text-2xl">🎓</span>
+            </div>
+            <h4 class="text-lg font-black text-slate-900">小小溶解科學家闖關認證（5 題素養測驗 ＋ 專屬結業證書）</h4>
+            <p class="text-sm text-slate-600 mt-1.5">完成 5 題情境素養挑戰題，即可輸入班級與姓名，生成可列印或截圖保存的《溶解與結晶科學實驗室》結業證書！</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-black text-lab-700">
+            <span id="home-badge-5">狀態：待探索</span>
+            <span>點擊挑戰 ➔</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡一：微觀顯微鏡——鹽巴真的消失了嗎？ ==================== -->
+    <section id="view-stage1" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-lab-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-black px-3 py-1 rounded-full bg-lab-100 text-lab-800">關卡一・溶解的本質與質量守恆</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">🔬 微觀顯微鏡——鹽巴真的消失了嗎？</h2>
+          </div>
+          <button onclick="resetStage1()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-black transition">
+            🔄 重置實驗台
+          </button>
+        </div>
+
+        <!-- POE 步驟 1：預測 -->
+        <div class="mt-6 bg-amber-50 rounded-2xl p-5 border-2 border-amber-200">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-white text-xs font-black">P 預測</span>
+            <h3 class="text-base sm:text-lg font-black text-amber-950">動手前先預測：100g 清水中加入 4g 鹽巴完全溶解後，電子天平會顯示幾公克？</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+            <button onclick="selectS1Pred('less')" id="s1-pred-less" class="s1-pred-btn p-3.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-500 text-left transition">
+              <div class="font-black text-base text-slate-900">A. 還是 100 公克</div>
+              <div class="text-xs text-slate-600 mt-0.5">因為鹽巴融化消失不見了</div>
+            </button>
+            <button onclick="selectS1Pred('equal')" id="s1-pred-equal" class="s1-pred-btn p-3.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-500 text-left transition">
+              <div class="font-black text-base text-slate-900">B. 變成 104 公克</div>
+              <div class="text-xs text-slate-600 mt-0.5">水 100g + 鹽 4g，鹽只是變小分散</div>
+            </button>
+            <button onclick="selectS1Pred('more')" id="s1-pred-more" class="s1-pred-btn p-3.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-500 text-left transition">
+              <div class="font-black text-base text-slate-900">C. 超過 110 公克</div>
+              <div class="text-xs text-slate-600 mt-0.5">鹽巴吸水膨脹會變得更重</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- POE 步驟 2：雙視角互動實驗台 -->
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- 左側：燒杯與顯微鏡視窗 -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-3xl p-5 border-2 border-lab-200 flex flex-col justify-between">
+            <!-- 視角切換開關 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="text-sm font-black text-slate-800">👁️ 選擇觀察視野：</span>
+              <div class="inline-flex rounded-2xl bg-slate-200 p-1">
+                <button onclick="setS1ViewMode('macro')" id="btn-view-macro" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-lab-600 text-white shadow-xs transition">
+                  👀 巨觀視野（肉眼看燒杯）
+                </button>
+                <button onclick="setS1ViewMode('micro')" id="btn-view-micro" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-700 hover:text-slate-900 transition">
+                  🔬 奈米微觀視野（放大一億倍）
+                </button>
+              </div>
+            </div>
+
+            <!-- 巨觀視野 SVG -->
+            <div id="s1-macro-canvas" class="bg-white rounded-2xl p-4 border border-lab-200 flex flex-col items-center justify-center min-h-[290px]">
+              <svg class="w-full max-w-[340px] h-[235px]" viewBox="0 0 340 235">
+                <!-- 燒杯外框 -->
+                <path d="M95 35 L95 195 C95 204 102 210 111 210 L229 210 C238 210 245 204 245 195 L245 35" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                <!-- 100mL 清水 -->
+                <rect x="98" y="80" width="144" height="127" rx="6" fill="#bae6fd" opacity="0.55"/>
+                <line x1="100" y1="80" x2="118" y2="80" stroke="#0369a1" stroke-width="2"/>
+                <text x="122" y="84" font-size="11" fill="#0369a1" font-weight="bold">100 mL (100g)</text>
+
+                <!-- 杯底未溶解的鹽顆粒 (依據類型與溶解進度動態調整) -->
+                <g id="macroSaltPile"></g>
+
+                <!-- 玻璃攪拌棒 -->
+                <g id="s1StirRod" class="cursor-pointer" onclick="stirS1Beaker()">
+                  <line x1="210" y1="15" x2="155" y2="195" stroke="#0ea5e9" stroke-width="7" stroke-linecap="round"/>
+                  <line x1="210" y1="15" x2="155" y2="195" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <div id="macroStatusCaption" class="text-xs sm:text-sm font-bold text-slate-600 mt-1 text-center">
+                目前燒杯裡只有 100 mL 純水（100.0 g），請從右側加入粗鹽或細鹽！
+              </div>
+            </div>
+
+            <!-- 奈米微觀視野 SVG (預設隱藏) -->
+            <div id="s1-micro-canvas" class="hidden bg-slate-900 rounded-2xl p-4 border-2 border-lab-500 flex flex-col items-center justify-between min-h-[290px] text-white">
+              <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-lab-800 text-lab-200 font-black">🔬 奈米微觀模式：水分子 vs. 氯化鈉晶格</span>
+                <div class="flex items-center gap-3">
+                  <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> 水分子</span>
+                  <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-xs bg-white border border-amber-400 inline-block"></span> 鹽粒子 (NaCl)</span>
+                </div>
+              </div>
+
+              <svg id="microSvgStage" class="w-full max-w-[360px] h-[205px] my-1" viewBox="0 0 360 205">
+                <!-- 水分子群 (持續漂浮) -->
+                <g id="microWaterMolecules"></g>
+                <!-- 氯化鈉晶格 / 分散粒子群 -->
+                <g id="microSaltParticles"></g>
+              </svg>
+
+              <div id="microStatusCaption" class="text-xs sm:text-sm font-bold text-sky-200 text-center bg-slate-800/90 px-3 py-2 rounded-xl w-full">
+                藍色的「水分子」正在水中自由移動，加入鹽巴看看會發生什麼事！
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：控制面板與電子天平 -->
+          <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+            <!-- 加鹽與攪拌操作區 -->
+            <div class="bg-lab-50/70 rounded-3xl p-5 border-2 border-lab-200 space-y-4">
+              <h4 class="font-black text-slate-900 text-base sm:text-lg">🧂 步驟 A：選擇鹽巴加入水中</h4>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="addSaltToS1('coarse', 4)" id="btn-add-coarse" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 text-center transition shadow-2xs active:scale-95">
+                  <div class="text-2xl mb-1">🧊</div>
+                  <div class="font-black text-sm sm:text-base text-slate-900">加入 4g 粗鹽</div>
+                  <div class="text-xs text-slate-500 mt-0.5">大顆正立方體結晶（溶解較慢）</div>
+                </button>
+                <button onclick="addSaltToS1('fine', 3)" id="btn-add-fine" class="p-3.5 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 text-center transition shadow-2xs active:scale-95">
+                  <div class="text-2xl mb-1">🧂</div>
+                  <div class="font-black text-sm sm:text-base text-slate-900">加入 3g 細鹽</div>
+                  <div class="text-xs text-slate-500 mt-0.5">細小顆粒（接觸面積大、溶解快）</div>
+                </button>
+              </div>
+
+              <button onclick="stirS1Beaker()" id="btn-s1-stir" class="w-full py-3.5 rounded-2xl bg-lab-600 hover:bg-lab-700 text-white font-black text-base shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
+                <span>🥢</span>
+                <span>點擊攪拌棒加速溶解（溶解進度：<span id="s1DissolvePctText">0</span>%）</span>
+              </button>
+            </div>
+
+            <!-- 電子天平質量守恆證明台 -->
+            <div class="bg-slate-900 rounded-3xl p-5 text-white border-4 border-slate-700 shadow-md">
+              <div class="flex items-center justify-between text-xs text-slate-400 font-bold mb-2">
+                <span>⚖️ 精密電子天平（質量守恆實測）</span>
+                <span id="s1FormulaTag" class="text-sky-400">水 100g + 鹽 0g</span>
+              </div>
+              <div class="bg-emerald-950 border-2 border-emerald-600 rounded-2xl py-3 px-4 flex items-baseline justify-between">
+                <span class="text-xs text-emerald-300 font-bold">總重量 TOTAL</span>
+                <span id="s1ScaleWeight" class="font-mono text-3xl sm:text-4xl font-black text-emerald-400 tracking-wider">100.0 g</span>
+              </div>
+              <p id="s1ScaleNote" class="text-xs text-slate-300 mt-2.5 leading-relaxed">
+                觀察重點：注意看鹽巴在「完全溶解前」與「完全溶解後」，電子天平上的數字有變少嗎？
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- POE 步驟 3：科學解釋結論 (完成溶解後顯示) -->
+        <div id="s1-explain-box" class="hidden mt-6 bg-gradient-to-r from-emerald-50 to-lab-50 rounded-3xl p-6 border-2 border-emerald-400">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">E 科學解釋與結論</span>
+              <h3 class="text-xl font-black text-slate-900">破解迷思：鹽巴並沒有消失，只是變成肉眼看不見的小粒子均勻分散在水中！</h3>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                1. 在<strong>奈米微觀視野</strong>下，水分子包圍並拆解氯化鈉（鹽）的立方體晶格，讓鹽粒子均勻散布在整杯水中（透明無色、不會沉澱），這就是<strong>「溶解」</strong>。<br/>
+                2. 電子天平始終顯示 <strong class="text-emerald-700 underline" id="s1FinalWeightHighlight">104.0 g</strong>（水重＋鹽重），證明<strong>溶解前後物質依然存在，總重量完全不變（質量守恆）</strong>！而且顆粒越細、攪拌越快，溶解速度就越快喔！
+              </p>
+            </div>
+            <button onclick="switchStage('stage2')" class="shrink-0 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base shadow-md transition">
+              前往關卡二：飽和濃度挑戰 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡二：飽和濃度挑戰——一杯水能吞下多少鹽？ ==================== -->
+    <section id="view-stage2" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-lab-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800">關卡二・溶解度與飽和溶液</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">🧪 飽和濃度挑戰——一杯水能吞下多少鹽？</h2>
+          </div>
+          <button onclick="resetStage2()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-black transition">
+            🔄 倒掉重來（清空燒杯）
+          </button>
+        </div>
+
+        <!-- POE 預測區 -->
+        <div class="mt-6 bg-amber-50 rounded-2xl p-5 border-2 border-amber-200">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-white text-xs font-black">P 預測</span>
+            <h3 class="text-base sm:text-lg font-black text-amber-950">常溫（25°C）下，100 mL 的水最多能溶解多少公克的食鹽？超過上限會發生什麼事？</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+            <button onclick="selectS2Pred('unlimited')" id="s2-pred-unlimited" class="s2-pred-btn p-3.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-500 text-left transition">
+              <div class="font-black text-sm sm:text-base text-slate-900">A. 無限多匙都能溶解</div>
+              <div class="text-xs text-slate-600 mt-0.5">只要一直攪拌，加 100g 也會融化</div>
+            </button>
+            <button onclick="selectS2Pred('limit36')" id="s2-pred-limit36" class="s2-pred-btn p-3.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-500 text-left transition">
+              <div class="font-black text-sm sm:text-base text-slate-900">B. 約 36 公克就會「飽和」</div>
+              <div class="text-xs text-slate-600 mt-0.5">超過上限再怎麼攪拌都會沉澱在杯底</div>
+            </button>
+            <button onclick="selectS2Pred('limit4')" id="s2-pred-limit4" class="s2-pred-btn p-3.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-500 text-left transition">
+              <div class="font-black text-sm sm:text-base text-slate-900">C. 只能溶解 4 公克</div>
+              <div class="text-xs text-slate-600 mt-0.5">超過海水的濃度就無法再溶解</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 互動實驗台 -->
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 左側燒杯視覺 -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-3xl p-5 border-2 border-lab-200 flex flex-col items-center">
+            <div class="text-xs font-black px-3 py-1 rounded-full bg-white border border-lab-200 text-lab-800 mb-2">
+              🌡️ 水溫：25°C 常溫 ｜ 💧 水量：100 mL
+            </div>
+            <svg class="w-full max-w-[280px] h-[240px]" viewBox="0 0 280 240">
+              <!-- 燒杯 -->
+              <path d="M65 30 L65 200 C65 210 72 216 82 216 L198 216 C208 216 215 210 215 200 L215 30" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+              <!-- 液體 (顏色隨濃度微微變深) -->
+              <rect id="s2LiquidRect" x="68" y="80" width="144" height="133" rx="6" fill="#bae6fd" opacity="0.55" class="transition-colors duration-300"/>
+              <text x="76" y="72" font-size="11" fill="#0369a1" font-weight="bold">100 mL 水（飽和上限 36g）</text>
+
+              <!-- 杯底沉澱區（未攪拌時暫存，或超過 36g 飽和時永久沉澱） -->
+              <g id="s2PrecipitateGroup"></g>
+
+              <!-- 攪拌棒 -->
+              <g id="s2StirRod" class="cursor-pointer" onclick="stirS2Beaker()">
+                <line x1="185" y1="12" x2="125" y2="200" stroke="#0ea5e9" stroke-width="7" stroke-linecap="round"/>
+                <line x1="185" y1="12" x2="125" y2="200" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <div id="s2BeakerStatus" class="text-xs sm:text-sm font-black text-center text-slate-700 mt-1">
+              目前加入：0g ｜ 已溶解：0g ｜ 杯底沉澱：0g
+            </div>
+          </div>
+
+          <!-- 右側濃度進度條與操作按鈕 -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- 溶解度刻度尺與狀態指示器 -->
+            <div class="bg-lab-50/70 rounded-3xl p-5 border-2 border-lab-200 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-base font-black text-slate-900">📊 100 mL 水溶解量進度條</span>
+                <span id="s2StateBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs sm:text-sm font-black">
+                  純水狀態（0%）
+                </span>
+              </div>
+
+              <!-- 進度條 -->
+              <div class="relative pt-1">
+                <div class="w-full h-6 bg-slate-200 rounded-full overflow-hidden p-1 border border-slate-300">
+                  <div id="s2FillBar" class="h-full bg-gradient-to-r from-sky-400 via-lab-600 to-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <!-- 刻度標記 -->
+                <div class="flex justify-between text-[11px] font-black text-slate-600 mt-1.5 px-1">
+                  <span>0g<br/>純水</span>
+                  <span class="text-lab-700">4g<br/>海水濃度</span>
+                  <span class="text-purple-700">8~32g<br/>泥火山/死海</span>
+                  <span class="text-rose-600">36g+<br/>飽和沉澱！</span>
+                </div>
+              </div>
+
+              <!-- 自然界對照說明卡 -->
+              <div id="s2ComparisonCard" class="bg-white p-4 rounded-2xl border border-lab-200 text-sm text-slate-700 leading-relaxed">
+                💧 <strong>目前是 0g 純水：</strong>不含任何鹽分。請點擊下方按鈕，一匙一匙（每匙 4g，相當於 100 c.c. 海水的含鹽量）加入燒杯並攪拌！
+              </div>
+
+              <!-- 操作按鈕 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button onclick="addSpoonS2()" class="py-4 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-base shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
+                  <span>🥄</span>
+                  <span>加入 1 匙鹽（+4 公克）</span>
+                </button>
+                <button onclick="stirS2Beaker()" class="py-4 px-5 rounded-2xl bg-lab-600 hover:bg-lab-700 text-white font-black text-base shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
+                  <span>🥢</span>
+                  <span>用力攪拌水溶液</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 探究檢核題（需達成飽和並答對才能解鎖下一關） -->
+            <div id="s2-check-section" class="hidden bg-rose-50 rounded-3xl p-5 border-2 border-rose-300 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-black">E 探究檢核</span>
+                <h4 class="font-black text-rose-950 text-base">你已經成功觀察到「飽和沉澱」了！請問如何讓杯底多出來的白色鹽巴繼續溶解？</h4>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button onclick="answerS2Check(true)" class="p-3 rounded-xl bg-white hover:bg-emerald-50 border-2 border-rose-200 hover:border-emerald-500 text-left text-xs sm:text-sm font-black text-slate-800 transition">
+                  ✅ A. 再加入更多清水（增加溶劑），或升高水溫
+                </button>
+                <button onclick="answerS2Check(false)" class="p-3 rounded-xl bg-white hover:bg-rose-100 border-2 border-rose-200 text-left text-xs sm:text-sm font-black text-slate-800 transition">
+                  ❌ B. 不加水也不加熱，只要再攪拌 100 下就會全部溶解
+                </button>
+              </div>
+              <div id="s2CheckFeedback" class="hidden text-xs sm:text-sm font-bold p-3 rounded-xl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡三：自然界的溶解與析出大追蹤 ==================== -->
+    <section id="view-stage3" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-lab-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">關卡三・影片四大經典案例原理串聯</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">🌍 自然界的溶解與析出大追蹤</h2>
+          </div>
+          <button onclick="resetStage3()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-black transition">
+            🔄 重新配對
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+          在《下課花路米》影片裡，小兵和湘涵去了四個神奇的地方！其實它們都跟<strong>「水溶解了鹽分」</strong>以及<strong>「水分蒸發後鹽分結晶析出」</strong>有關。請先點擊下方四張案例卡翻轉查看秘密，再完成下方的原理配對！
+        </p>
+
+        <!-- 四張可翻轉知識卡 -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="s3FlipCardsGrid">
+          <!-- JS 動態生成 -->
+        </div>
+
+        <!-- 概念配對互動區 -->
+        <div class="mt-8 pt-6 border-t-2 border-slate-100">
+          <h3 class="text-lg sm:text-xl font-black text-slate-900 mb-1">🧩 溶解與結晶原理配對挑戰</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            操作方式：先點擊左側一張<strong>「溶解與析出原理卡」</strong>（變成黃色選取狀態），再點擊右側對應的<strong>「影片案例地點」</strong>！
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3" id="s3PrinciplesCol"></div>
+            <div class="space-y-3" id="s3LocationsCol"></div>
+          </div>
+
+          <div id="s3FeedbackBanner" class="hidden mt-4 p-4 rounded-2xl text-sm font-black"></div>
+
+          <!-- 通關橫幅 -->
+          <div id="s3CompleteBox" class="hidden mt-6 bg-gradient-to-r from-emerald-50 to-lab-50 rounded-3xl p-6 border-2 border-emerald-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="text-5xl badge-pop">🌍</div>
+              <div>
+                <div class="text-xs font-black text-emerald-700">四大自然與人文案例全數破解！</div>
+                <h4 class="text-xl font-black text-slate-900">掌握「溶解 ➔ 蒸發 ➔ 結晶析出」循環法則</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">無論是海水、古鹽湖、左鎮泥火山或海茄苳葉背，都是水分蒸發後留下無法蒸發的鹽晶！</p>
+              </div>
+            </div>
+            <button onclick="switchStage('stage4')" class="shrink-0 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base shadow-md transition">
+              前往關卡四：波美比重計 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡四：波美比重計浮力實驗室 ==================== -->
+    <section id="view-stage4" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-lab-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-black px-3 py-1 rounded-full bg-purple-100 text-purple-800">關卡四・看不見的溶解濃度怎麼測？</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">⚖️ 波美比重計浮力實驗室</h2>
+          </div>
+          <div class="text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl bg-purple-50 text-purple-900 border border-purple-200">
+            物理法則：溶解的鹽越多 ➔ 液體密度越大 ➔ <strong>浮力越大，浮得越高！</strong>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側：燒杯選擇與波美比重計動畫區 -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-3xl p-5 border-2 border-purple-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm sm:text-base font-black text-slate-900">1️⃣ 點擊四杯神秘水溶液，放入波美比重計：</span>
+              <span id="s4MeasuredCounter" class="text-xs font-black px-2.5 py-1 rounded-lg bg-white border border-purple-200 text-purple-800">已測量 0 / 4 杯</span>
+            </div>
+
+            <!-- 四杯按鈕 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="s4BeakerBtns"></div>
+
+            <!-- 比重計互動觀察視窗 -->
+            <div class="bg-white rounded-2xl p-4 border border-purple-200 flex flex-col sm:flex-row items-center justify-around gap-4">
+              <svg class="w-48 h-64 shrink-0" viewBox="0 0 180 245">
+                <!-- 量筒外框 -->
+                <path d="M40 25 L40 220 C40 227 45 232 52 232 L128 232 C135 232 140 227 140 220 L140 25" fill="none" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- 液體 -->
+                <rect id="s4LiquidFill" x="42" y="95" width="96" height="135" rx="4" fill="#e0f2fe" opacity="0.7" class="transition-colors duration-500"/>
+                <!-- 液面基準線 -->
+                <line x1="32" y1="95" x2="148" y2="95" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="150" y="99" font-size="10" fill="#0369a1" font-weight="bold">液面</text>
+
+                <!-- 波美比重計浮體 -->
+                <g id="s4HydroFloat" class="hydro-bob" style="--hydro-y: 35px;">
+                  <!-- 刻度細管 -->
+                  <rect x="83" y="5" width="14" height="125" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                  <!-- 刻度線 0° / 3.5° / 5.5° / 25° -->
+                  <line x1="85" y1="22" x2="92" y2="22" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="99" y="25" font-size="8" fill="#334155" font-weight="bold">0°</text>
+
+                  <line x1="85" y1="44" x2="92" y2="44" stroke="#0284c7" stroke-width="1.5"/>
+                  <text x="99" y="47" font-size="8" fill="#0284c7" font-weight="bold">3.5°</text>
+
+                  <line x1="85" y1="62" x2="92" y2="62" stroke="#d97706" stroke-width="1.5"/>
+                  <text x="99" y="65" font-size="8" fill="#d97706" font-weight="bold">5.5°</text>
+
+                  <line x1="85" y1="108" x2="92" y2="108" stroke="#e11d48" stroke-width="1.5"/>
+                  <text x="99" y="111" font-size="8" fill="#e11d48" font-weight="bold">25°</text>
+
+                  <!-- 浮力氣室 -->
+                  <rect x="76" y="130" width="28" height="48" rx="12" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+                  <!-- 底部鉛丸配重 -->
+                  <circle cx="90" cy="187" r="9" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                </g>
+              </svg>
+
+              <!-- 讀數與互動拉桿比較 -->
+              <div class="flex-1 space-y-3 text-center sm:text-left">
+                <div id="s4CurrentNameBadge" class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-black">
+                  請點選上方燒杯開始測量
+                </div>
+                <div class="bg-slate-900 text-white rounded-2xl p-4">
+                  <div class="text-xs text-slate-400 font-bold">液面處波美度讀數（°Bé）</div>
+                  <div id="s4DegreeText" class="text-3xl font-black text-amber-400 mt-1">-- °Bé</div>
+                </div>
+                <p id="s4NoteText" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  提示：影片中湘涵與小兵先讓台南左鎮泥火山的泥漿靜置沉澱，再將波美比重計放入上層清澈鹽水中測量！
+                </p>
+              </div>
+            </div>
+
+            <!-- 互動滑桿：自訂溶解塩量模擬浮力變化 -->
+            <div class="bg-white rounded-2xl p-4 border border-purple-200 space-y-2">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-black text-slate-800">
+                <span>🎚️ 自由實驗拉桿：拖動調整溶解鹽分濃度</span>
+                <span id="s4SliderValText" class="text-purple-700">波美度：0.0 °Bé（純水）</span>
+              </div>
+              <input type="range" id="s4CustomSlider" min="0" max="25" step="0.5" value="0" oninput="onS4SliderChange(this.value)" class="w-full accent-purple-600 cursor-pointer h-2.5 bg-purple-100 rounded-lg" />
+              <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                <span>0° 純水（沉最深）</span>
+                <span>3.5° 七股海水</span>
+                <span>5.5° 左鎮泥火山</span>
+                <span>25° 飽和濃鹽水（浮最高）</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：判斷任務檢核 -->
+          <div class="lg:col-span-5 bg-amber-50/80 rounded-3xl p-5 border-2 border-amber-200 space-y-4">
+            <h3 class="text-lg font-black text-amber-950">2️⃣ 偵探判斷任務：回答兩個關鍵問題</h3>
+
+            <!-- 問題 1 -->
+            <div class="bg-white p-4 rounded-2xl border border-amber-200 space-y-2.5">
+              <div class="text-xs sm:text-sm font-black text-slate-900">
+                問題 A：比較「七股海水（3.5 度）」與「台南左鎮泥火山清澈鹽水（5.5 度）」，哪一杯溶解的鹽分比較多？
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <button onclick="answerS4Q1('sea')" id="s4-q1-sea" class="p-2.5 rounded-xl border-2 border-slate-200 hover:border-purple-400 text-left text-xs sm:text-sm font-bold transition">
+                  七股海水比較鹹（因為海浪比較大）
+                </button>
+                <button onclick="answerS4Q1('mud')" id="s4-q1-mud" class="p-2.5 rounded-xl border-2 border-slate-200 hover:border-purple-400 text-left text-xs sm:text-sm font-bold transition">
+                  左鎮泥火山鹽水比較鹹（波美度 5.5° 浮得比海水更高！）
+                </button>
+              </div>
+            </div>
+
+            <!-- 問題 2 -->
+            <div class="bg-white p-4 rounded-2xl border border-amber-200 space-y-2.5">
+              <div class="text-xs sm:text-sm font-black text-slate-900">
+                問題 B：為什麼波美比重計在濃鹽水裡會浮得特別高？
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <button onclick="answerS4Q2('density')" id="s4-q2-density" class="p-2.5 rounded-xl border-2 border-slate-200 hover:border-purple-400 text-left text-xs sm:text-sm font-bold transition">
+                  水中溶解的鹽越多，液體密度越大、產生的向上浮力越大
+                </button>
+                <button onclick="answerS4Q2('light')" id="s4-q2-light" class="p-2.5 rounded-xl border-2 border-slate-200 hover:border-purple-400 text-left text-xs sm:text-sm font-bold transition">
+                  因為鹽巴會把玻璃比重計變輕
+                </button>
+              </div>
+            </div>
+
+            <div id="s4FeedbackBox" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm font-black"></div>
+
+            <!-- 通關橫幅 -->
+            <div id="s4CompleteBox" class="hidden bg-gradient-to-r from-purple-100 to-lab-100 p-4 rounded-2xl border-2 border-purple-400 text-center space-y-2">
+              <div class="text-3xl badge-pop">⚖️</div>
+              <div class="font-black text-slate-900 text-base">恭喜完成波美比重計浮力實驗！</div>
+              <button onclick="switchStage('stage5')" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-sm shadow-sm transition">
+                前往關卡五：小小科學家總測驗 ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡五：小小溶解科學家闖關認證 ==================== -->
+    <section id="view-stage5" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-lab-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-black px-3 py-1 rounded-full bg-rose-100 text-rose-800">關卡五・情境素養總測驗</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">🎓 小小溶解科學家闖關認證</h2>
+          </div>
+          <div id="s5ScoreCounter" class="text-sm font-black px-4 py-2 rounded-xl bg-lab-50 text-lab-900 border border-lab-200">
+            答對題數：0 / 5 題
+          </div>
+        </div>
+
+        <!-- 5 題情境測驗 -->
+        <div class="mt-6 space-y-5" id="s5QuizList"></div>
+
+        <!-- 結業證書生成與列印區 -->
+        <div id="s5CertWrapper" class="hidden mt-8 pt-8 border-t-2 border-dashed border-lab-200 space-y-6">
+          <div class="max-w-xl mx-auto text-center space-y-3">
+            <div class="text-5xl badge-pop">🏆</div>
+            <h3 class="text-2xl font-black text-slate-900">太棒了！你已通過《溶解與結晶科學實驗室》全部挑戰！</h3>
+            <p class="text-sm sm:text-base text-slate-600">請輸入你的班級與姓名，製作專屬學習證書（可直接按列印或截圖保存）：</p>
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+              <input type="text" id="certInputClass" placeholder="班級（例：四年一班）" maxlength="12" class="px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-lab-500 focus:outline-none text-sm font-black text-center" />
+              <input type="text" id="certInputName" placeholder="請輸入你的姓名" maxlength="12" class="px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-lab-500 focus:outline-none text-sm font-black text-center" />
+              <button onclick="applyCertInfo()" class="px-5 py-3 rounded-xl bg-lab-600 hover:bg-lab-700 text-white font-black text-sm shadow-sm transition">
+                ✨ 套用姓名
+              </button>
+              <button onclick="window.print()" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow-sm transition">
+                🖨️ 列印證書
+              </button>
+            </div>
+          </div>
+
+          <!-- 可列印證書卡片 -->
+          <div id="printableCertificate" class="max-w-3xl mx-auto bg-gradient-to-br from-amber-50 via-white to-lab-50 rounded-3xl p-6 sm:p-10 border-8 border-double border-amber-400 shadow-xl relative overflow-hidden">
+            <div class="text-center space-y-3">
+              <div class="inline-block px-4 py-1 rounded-full bg-lab-800 text-white text-xs font-black tracking-widest">
+                公視《下課花路米 1090：鹽來在這裡！》自然科學探究認證
+              </div>
+              <h4 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-wide pt-1">
+                小小溶解科學家結業證書
+              </h4>
+              <p class="text-xs sm:text-sm font-bold text-slate-500">CERTIFICATE OF DISSOLUTION & CRYSTALLIZATION LAB</p>
+
+              <div class="py-4">
+                <p class="text-base sm:text-xl text-slate-800">
+                  茲證明 <span id="certOutClass" class="font-black text-lab-800 border-b-2 border-lab-400 px-2">國小中年級</span>
+                  <span id="certOutName" class="font-black text-2xl sm:text-3xl text-lab-900 border-b-2 border-lab-500 px-3 mx-1">小小科學家</span> 同學
+                </p>
+                <p class="text-sm sm:text-base text-slate-700 mt-3 max-w-xl mx-auto leading-relaxed">
+                  順利完成「微觀顯微鏡（質量守恆）、飽和濃度挑戰、自然界溶解與析出大追蹤、波美比重計浮力實驗室」四大科學探究與素養總測驗，特頒此狀以資鼓勵！
+                </p>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-2.5 py-2">
+                <span class="px-3 py-1.5 rounded-xl bg-white border border-lab-200 text-xs font-black text-lab-800">🔬 微觀質量守恆</span>
+                <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-xs font-black text-amber-800">🧪 飽和溶液探究</span>
+                <span class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-black text-emerald-800">🌍 溶解結晶原理</span>
+                <span class="px-3 py-1.5 rounded-xl bg-white border border-purple-200 text-xs font-black text-purple-800">⚖️ 波美比重浮力</span>
+              </div>
+
+              <div class="pt-5 flex items-center justify-between text-xs sm:text-sm text-slate-600 border-t border-amber-200 mt-4 font-bold">
+                <span>頒發日期：<span id="certOutDate"></span></span>
+                <span class="text-lab-900">國小自然科學探究實驗室 認證</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 輕量提示浮標 (取代 alert) -->
+  <div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900/95 text-white text-sm font-black shadow-xl"></div>
+
+  <script>
+    // ==================== Web Audio API 音效引擎 ====================
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playSound(kind) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (kind === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(700, now + 0.07);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (kind === 'ok') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (kind === 'no') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.2);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (kind === 'win') {
+          osc.type = 'triangle';
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            osc.frequency.setValueAtTime(f, now + i * 0.08);
+          });
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundIcon').textContent = soundOn ? '🔊' : '🔇';
+      document.getElementById('soundText').textContent = soundOn ? '音效開啟' : '音效靜音';
+      if (soundOn) playSound('click');
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // ==================== 全域學習進度狀態 ====================
+    const labState = {
+      teacherMode: false,
+      done: { s1: false, s2: false, s3: false, s4: false, s5: false },
+      s1: {
+        pred: null,
+        view: 'macro',
+        saltType: null, // 'coarse' | 'fine'
+        saltGrams: 0,
+        dissolvePct: 0
+      },
+      s2: {
+        pred: null,
+        totalAdded: 0,
+        dissolved: 0,
+        saturatedReached: false
+      },
+      s3: {
+        selectedPrincipleId: null,
+        matched: {} // locId -> principleId
+      },
+      s4: {
+        measured: new Set(),
+        q1Ok: false,
+        q2Ok: false
+      },
+      s5: {
+        solved: {}
+      }
+    };
+
+    // ==================== 頁面切換與進度條同步 ====================
+    function switchStage(stageId) {
+      playSound('click');
+      ['home', 'stage1', 'stage2', 'stage3', 'stage4', 'stage5'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${id}`);
+        btn.classList.remove('bg-lab-600', 'text-white', 'shadow-xs');
+        btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+      });
+
+      document.getElementById(`view-${stageId}`).classList.remove('hidden');
+      const active = document.getElementById(`nav-${stageId}`);
+      active.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+      active.classList.add('bg-lab-600', 'text-white', 'shadow-xs');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncProgress() {
+      const count = Object.values(labState.done).filter(Boolean).length;
+      document.getElementById('overallProgressBar').style.width = `${(count / 5) * 100}%`;
+      document.getElementById('overallProgressText').textContent = `已完成 ${count} / 5 個實驗模組`;
+
+      [1, 2, 3, 4, 5].forEach(n => {
+        const isDone = labState.done[`s${n}`];
+        const pill = document.getElementById(`pill-${n}`);
+        const homeBadge = document.getElementById(`home-badge-${n}`);
+        if (isDone) {
+          pill.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-400 badge-pop';
+          if (homeBadge) {
+            homeBadge.textContent = '✅ 已完成探索';
+            homeBadge.className = 'text-emerald-700 font-black';
+          }
+        } else {
+          pill.className = 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200';
+          if (homeBadge) {
+            homeBadge.textContent = '狀態：待探索';
+            homeBadge.className = 'text-lab-700 font-black';
+          }
+        }
+      });
+    }
+
+    // ==================== 教師投影模式（一鍵解鎖全關卡） ====================
+    function toggleTeacherProjectionMode() {
+      playSound('win');
+      labState.teacherMode = true;
+      labState.done = { s1: true, s2: true, s3: true, s4: true, s5: true };
+      document.getElementById('teacherModeLabel').textContent = '教師投影模式：已全解鎖 ✅';
+      document.getElementById('teacherModeBtn').classList.replace('bg-amber-500', 'bg-emerald-600');
+
+      // 展開各關卡結論區方便投影講解
+      document.getElementById('s1-explain-box').classList.remove('hidden');
+      document.getElementById('s2-check-section').classList.remove('hidden');
+      document.getElementById('s3CompleteBox').classList.remove('hidden');
+      document.getElementById('s4CompleteBox').classList.remove('hidden');
+      unlockS5Certificate();
+
+      syncProgress();
+      showToast('👩‍🏫 教師投影模式啟動！所有關卡與結業證書已一鍵解鎖，可直接切換分頁示範講解。');
+    }
+
+    // ==================== 關卡一：微觀顯微鏡實驗室 ====================
+    function selectS1Pred(val) {
+      playSound('click');
+      labState.s1.pred = val;
+      document.querySelectorAll('.s1-pred-btn').forEach(b => {
+        b.classList.remove('border-amber-500', 'bg-amber-100', 'ring-2', 'ring-amber-300');
+      });
+      document.getElementById(`s1-pred-${val}`).classList.add('border-amber-500', 'bg-amber-100', 'ring-2', 'ring-amber-300');
+    }
+
+    function setS1ViewMode(mode) {
+      playSound('click');
+      labState.s1.view = mode;
+      const macroCanvas = document.getElementById('s1-macro-canvas');
+      const microCanvas = document.getElementById('s1-micro-canvas');
+      const btnMacro = document.getElementById('btn-view-macro');
+      const btnMicro = document.getElementById('btn-view-micro');
+
+      if (mode === 'macro') {
+        macroCanvas.classList.remove('hidden');
+        microCanvas.classList.add('hidden');
+        btnMacro.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-lab-600 text-white shadow-xs transition';
+        btnMicro.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-700 hover:text-slate-900 transition';
+      } else {
+        macroCanvas.classList.add('hidden');
+        microCanvas.classList.remove('hidden');
+        btnMicro.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-lab-600 text-white shadow-xs transition';
+        btnMacro.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-700 hover:text-slate-900 transition';
+      }
+      renderS1Visuals();
+    }
+
+    function addSaltToS1(type, grams) {
+      playSound('click');
+      labState.s1.saltType = type;
+      labState.s1.saltGrams = grams;
+      labState.s1.dissolvePct = 0;
+
+      const totalW = (100 + grams).toFixed(1);
+      document.getElementById('s1FormulaTag').textContent = `水 100g + ${type === 'coarse' ? '粗鹽' : '細鹽'} ${grams}g`;
+      document.getElementById('s1ScaleWeight').textContent = `${totalW} g`;
+      document.getElementById('s1DissolvePctText').textContent = '0';
+
+      renderS1Visuals();
+      showToast(`已加入 ${grams}g ${type === 'coarse' ? '粗鹽' : '細鹽'}！快點擊「攪拌棒」並切換到「奈米微觀視野」觀察！`);
+    }
+
+    function stirS1Beaker() {
+      if (labState.s1.saltGrams === 0) {
+        showToast('請先從右邊選擇加入「4g 粗鹽」或「3g 細鹽」喔！');
+        return;
+      }
+      playSound('click');
+      const rod = document.getElementById('s1StirRod');
+      rod.classList.remove('stir-active');
+      void rod.offsetWidth;
+      rod.classList.add('stir-active');
+
+      // 細鹽每次攪拌增加 50%，粗鹽增加 25%
+      const step = labState.s1.saltType === 'fine' ? 50 : 25;
+      labState.s1.dissolvePct = Math.min(100, labState.s1.dissolvePct + step);
+      document.getElementById('s1DissolvePctText').textContent = labState.s1.dissolvePct;
+
+      renderS1Visuals();
+
+      if (labState.s1.dissolvePct === 100 && !labState.done.s1) {
+        playSound('win');
+        labState.done.s1 = true;
+        document.getElementById('s1FinalWeightHighlight').textContent = `${(100 + labState.s1.saltGrams).toFixed(1)} g`;
+        document.getElementById('s1-explain-box').classList.remove('hidden');
+        syncProgress();
+      }
+    }
+
+    function renderS1Visuals() {
+      const { saltType, saltGrams, dissolvePct } = labState.s1;
+      const remainRatio = saltGrams === 0 ? 0 : (100 - dissolvePct) / 100;
+
+      // 1. 巨觀燒杯底部結晶繪製
+      const macroPile = document.getElementById('macroSaltPile');
+      if (saltGrams === 0 || remainRatio <= 0) {
+        macroPile.innerHTML = '';
+      } else if (saltType === 'coarse') {
+        // 大顆正立方體結晶
+        const size = Math.max(6, Math.round(16 * remainRatio));
+        macroPile.innerHTML = `
+          <rect x="125" y="${205 - size}" width="${size}" height="${size}" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="148" y="${205 - size - 2}" width="${size}" height="${size}" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="172" y="${205 - size}" width="${size}" height="${size}" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="194" y="${205 - size + 1}" width="${size}" height="${size}" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        `;
+      } else {
+        // 細鹽小顆粒
+        const r = Math.max(2, 4.5 * remainRatio);
+        let dots = '';
+        for (let i = 0; i < 14; i++) {
+          const cx = 115 + (i * 8.5);
+          const cy = 202 - (i % 2) * 3;
+          dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>`;
+        }
+        macroPile.innerHTML = dots;
+      }
+
+      // 更新巨觀說明文字
+      const macroCap = document.getElementById('macroStatusCaption');
+      if (saltGrams === 0) {
+        macroCap.textContent = '目前燒杯裡只有 100 mL 純水（100.0 g），請從右側加入粗鹽或細鹽！';
+      } else if (dissolvePct < 100) {
+        macroCap.textContent = `燒杯底部還看得到白色${saltType === 'coarse' ? '大顆粗鹽' : '細鹽顆粒'}（已溶解 ${dissolvePct}%），繼續攪拌看看！`;
+      } else {
+        macroCap.textContent = `✨ 完全溶解了！整杯水溶液變得透明無色、沒有沉澱，但天平依然是 ${(100 + saltGrams).toFixed(1)} g！`;
+      }
+
+      // 2. 奈米微觀視野繪製
+      const waterLayer = document.getElementById('microWaterMolecules');
+      if (!waterLayer.innerHTML) {
+        let wHtml = '';
+        const coords = [
+          [35,35],[95,28],[160,32],[230,26],[305,38],[45,85],[115,75],[255,78],[320,90],
+          [30,145],[95,165],[175,175],[250,168],[325,150],[70,120],[290,125]
+        ];
+        coords.forEach(([x, y], idx) => {
+          wHtml += `<circle cx="${x}" cy="${y}" r="8" fill="#38bdf8" opacity="0.75" class="${idx % 2 === 0 ? 'molecule-drift' : 'molecule-drift-alt'}"/>`;
+        });
+        waterLayer.innerHTML = wHtml;
+      }
+
+      const saltLayer = document.getElementById('microSaltParticles');
+      const microCap = document.getElementById('microStatusCaption');
+
+      if (saltGrams === 0) {
+        saltLayer.innerHTML = '';
+        microCap.textContent = '藍色的「水分子」正在水中自由移動，加入鹽巴看看會發生什麼事！';
+      } else if (dissolvePct === 0) {
+        // 緊密排列的氯化鈉正立方體晶格
+        let gridHtml = '';
+        for (let row = 0; row < 4; row++) {
+          for (let col = 0; col < 4; col++) {
+            gridHtml += `<rect x="${145 + col * 18}" y="${70 + row * 18}" width="15" height="15" rx="3" fill="#ffffff" stroke="#fbbf24" stroke-width="1.5"/>`;
+          }
+        }
+        saltLayer.innerHTML = gridHtml;
+        microCap.textContent = '👀 看！白色「氯化鈉晶格」緊緊抱在一起，所以肉眼看得到白色鹽粒！';
+      } else if (dissolvePct < 100) {
+        // 部分拆解、部分分散
+        const scatteredCoords = [[65,55],[285,55],[60,155],[295,155],[130,45],[225,160],[110,130],[245,95]];
+        let sHtml = '';
+        scatteredCoords.forEach(([x, y], idx) => {
+          sHtml += `
+            <g class="molecule-drift">
+              <circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#ffffff" stroke="#fbbf24" stroke-width="1.2"/>
+            </g>`;
+        });
+        // 中央縮小晶格
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 2; col++) {
+            sHtml += `<rect x="${162 + col * 18}" y="${88 + row * 18}" width="15" height="15" rx="3" fill="#ffffff" stroke="#fbbf24" stroke-width="1.5"/>`;
+          }
+        }
+        saltLayer.innerHTML = sHtml;
+        microCap.textContent = '🌊 攪拌時，藍色水分子正在把氯化鈉晶格一顆一顆「拆開並包圍」帶走！';
+      } else {
+        // 100% 均勻分散在整杯水中
+        const fullCoords = [
+          [55,50],[125,45],[195,52],[275,48],[75,102],[150,98],[225,105],[300,98],
+          [55,158],[125,162],[195,155],[275,160],[110,75],[255,75],[165,132],[235,135]
+        ];
+        saltLayer.innerHTML = fullCoords.map(([x, y], idx) => `
+          <g class="${idx % 2 === 0 ? 'molecule-drift' : 'molecule-drift-alt'}">
+            <circle cx="${x}" cy="${y}" r="12" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.2"/>
+            <rect x="${x - 4.5}" y="${y - 4.5}" width="9" height="9" rx="2" fill="#ffffff" stroke="#fbbf24" stroke-width="1.2"/>
+          </g>
+        `).join('');
+        microCap.textContent = '🎉 破解真相！鹽粒子沒有消失，而是被水分子包圍、均勻分散到整杯水裡，小到肉眼看不見！';
+      }
+    }
+
+    function resetStage1() {
+      playSound('click');
+      labState.s1 = { pred: labState.s1.pred, view: labState.s1.view, saltType: null, saltGrams: 0, dissolvePct: 0 };
+      document.getElementById('s1FormulaTag').textContent = '水 100g + 鹽 0g';
+      document.getElementById('s1ScaleWeight').textContent = '100.0 g';
+      document.getElementById('s1DissolvePctText').textContent = '0';
+      renderS1Visuals();
+    }
+
+    // ==================== 關卡二：飽和濃度挑戰 ====================
+    function selectS2Pred(val) {
+      playSound('click');
+      labState.s2.pred = val;
+      document.querySelectorAll('.s2-pred-btn').forEach(b => {
+        b.classList.remove('border-amber-500', 'bg-amber-100', 'ring-2', 'ring-amber-300');
+      });
+      document.getElementById(`s2-pred-${val}`).classList.add('border-amber-500', 'bg-amber-100', 'ring-2', 'ring-amber-300');
+    }
+
+    function addSpoonS2() {
+      playSound('click');
+      labState.s2.totalAdded += 4;
+      updateS2UI(false);
+    }
+
+    function stirS2Beaker() {
+      if (labState.s2.totalAdded === 0) {
+        showToast('杯子裡還沒加鹽喔，先點擊「加入 1 匙鹽（+4 公克）」吧！');
+        return;
+      }
+      playSound('click');
+      const rod = document.getElementById('s2StirRod');
+      rod.classList.remove('stir-active');
+      void rod.offsetWidth;
+      rod.classList.add('stir-active');
+
+      // 100 mL 常溫水最多溶解 36g
+      labState.s2.dissolved = Math.min(36, labState.s2.totalAdded);
+      updateS2UI(true);
+    }
+
+    function updateS2UI(justStirred) {
+      const { totalAdded, dissolved } = labState.s2;
+      const undissolved = Math.max(0, totalAdded - dissolved);
+
+      document.getElementById('s2BeakerStatus').textContent =
+        `目前加入：${totalAdded}g ｜ 已溶解：${dissolved}g ｜ 杯底白色鹽粒：${undissolved}g`;
+
+      const pct = Math.min(100, Math.round((totalAdded / 40) * 100));
+      document.getElementById('s2FillBar').style.width = `${pct}%`;
+
+      // 繪製杯底未溶解鹽堆
+      const pileGroup = document.getElementById('s2PrecipitateGroup');
+      if (undissolved === 0) {
+        pileGroup.innerHTML = '';
+      } else {
+        const pileH = Math.min(28, 6 + undissolved * 1.4);
+        pileGroup.innerHTML = `
+          <path d="M75 213 Q140 ${213 - pileH * 1.8} 205 213 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="140" y="208" text-anchor="middle" font-size="10" fill="#475569" font-weight="bold">沉澱 ${undissolved}g</text>
+        `;
+      }
+
+      // 更新狀態標籤與自然界對照說明
+      const badge = document.getElementById('s2StateBadge');
+      const card = document.getElementById('s2ComparisonCard');
+
+      if (totalAdded === 0) {
+        badge.textContent = '純水狀態（0%）';
+        badge.className = 'px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs sm:text-sm font-black';
+        card.innerHTML = '💧 <strong>目前是 0g 純水：</strong>不含任何鹽分。請點擊下方按鈕一匙一匙加入鹽巴！';
+      } else if (totalAdded === 4) {
+        badge.textContent = '🌊 一般海水濃度（約 3.8%）';
+        badge.className = 'px-3 py-1 rounded-full bg-lab-100 text-lab-900 text-xs sm:text-sm font-black';
+        card.innerHTML = '🌊 <strong>達到台灣沿海海水濃度（約 3%～4%）：</strong>影片中小兵在台南七股取 200 c.c. 海水煮出約 6～7g 鹽，換算成 100 mL 正好是 3～4g，可以完全溶解！';
+      } else if (totalAdded <= 32) {
+        badge.textContent = `🌋 高濃度鹽水（已加 ${totalAdded}g，仍可完全溶解）`;
+        badge.className = 'px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs sm:text-sm font-black';
+        card.innerHTML = `🌋 <strong>比海水還鹹的高濃度鹽水：</strong>就像台南左鎮泥火山湧出的鹽水（波美比重 5.5 度），雖然比海水鹹很多，但還沒達到 36g 上限，攪拌後依然能全部溶解！`;
+      } else if (totalAdded === 36) {
+        badge.textContent = '⚠️ 剛好達到「飽和極限」（36g / 100mL）';
+        badge.className = 'px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-black';
+        card.innerHTML = '⚠️ <strong>已經吞滿 36 公克囉！</strong>這是 25°C 常溫下 100 mL 水能溶解的最大極限（飽和溶液）。再多加一匙試試看會發生什麼事！';
+      } else {
+        badge.textContent = '🛑 超過飽和上限！出現無法溶解的沉澱';
+        badge.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs sm:text-sm font-black';
+        card.innerHTML = `🛑 <strong>達到「飽和溶液」並產生沉澱：</strong>100 mL 水最多只能溶解 36g 鹽，多出來的 <strong>${undissolved}g</strong> 就算拼命攪拌也無法再溶解，只能乖乖沉在杯底！`;
+
+        if (justStirred && undissolved > 0) {
+          labState.s2.saturatedReached = true;
+          document.getElementById('s2-check-section').classList.remove('hidden');
+        }
+      }
+    }
+
+    function answerS2Check(isCorrect) {
+      const fb = document.getElementById('s2CheckFeedback');
+      if (isCorrect) {
+        playSound('win');
+        fb.className = 'text-xs sm:text-sm font-black p-3.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400';
+        fb.innerHTML = '🎉 完全正確！增加水量（溶劑）或提高水溫，就能讓飽和溶液繼續溶解更多鹽巴！你已成功解鎖關卡三！';
+        fb.classList.remove('hidden');
+        labState.done.s2 = true;
+        syncProgress();
+      } else {
+        playSound('no');
+        fb.className = 'text-xs sm:text-sm font-black p-3.5 rounded-xl bg-rose-100 text-rose-950 border border-rose-400';
+        fb.textContent = '🤔 攪拌只能加快溶解「速度」，但沒辦法增加水能吞下的「最大上限（溶解度）」喔！試試看另一個選項！';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function resetStage2() {
+      playSound('click');
+      labState.s2 = { pred: labState.s2.pred, totalAdded: 0, dissolved: 0, saturatedReached: false };
+      updateS2UI(false);
+    }
+
+    // ==================== 關卡三：自然界的溶解與析出大追蹤 ====================
+    const s3Cases = [
+      {
+        id: 'qigu',
+        title: '1. 七股海水煮鹽',
+        icon: '🔥',
+        frontTag: '海洋 ➔ 餐桌鹽巴',
+        frontText: '把七股海水放進鍋子裡大火加熱，水燒乾後出現白色鹽粒。',
+        backText: '【原理解析】海水中溶解了 3%～4% 的鹽。加熱時水蒸發成水蒸氣跑走，但鹽不會蒸發，濃度超過飽和後就重新「結晶析出」！'
+      },
+      {
+        id: 'poland',
+        title: '2. 波蘭維利其卡鹽礦',
+        icon: '⛪',
+        frontTag: '古鹽湖 ➔ 地底岩鹽',
+        frontText: '深埋在地底 300 公尺的巨大鹽礦，裡面有美麗的地下鹽雕教堂。',
+        backText: '【原理解析】2,000 萬年前河流「溶解」岩石鹽分匯入內陸鹽湖，後來湖水蒸發乾涸使鹽分結晶沉積，再經地殼變動埋入地下！'
+      },
+      {
+        id: 'zuozhen',
+        title: '3. 台南左鎮白堊泥火山',
+        icon: '🌋',
+        frontTag: '含鹽地層 ➔ 鹹泥漿水',
+        frontText: '遠離海邊的左鎮山區泥火山，湧出的水比海水還鹹，還能做豆腐！',
+        backText: '【原理解析】地下水流過遠古含鹽地層時「溶解」了大量鹽分湧出地表（波美 5.5 度），煮乾水分後同樣能結晶析出鹽巴！'
+      },
+      {
+        id: 'mangrove',
+        title: '4. 紅樹林海茄苳葉背',
+        icon: '🌿',
+        frontTag: '植物排鹽 ➔ 葉背鹽晶',
+        frontText: '海茄苳葉片的背面摸起來粗粗的，還看得到亮晶晶的白色鹽粒。',
+        backText: '【原理解析】根部吸收含有溶解鹽分的海水，植物把多餘鹽分送到葉背「鹽腺」排出，水分蒸發後就在葉背留下白色鹽結晶！'
+      }
+    ];
+
+    const s3Principles = [
+      { id: 'p_mangrove', locId: 'mangrove', text: '🌿 根部吸收含鹽海水，透過葉背「鹽腺」排出多餘鹽分，水分蒸發後在葉背析出鹽晶。' },
+      { id: 'p_qigu', locId: 'qigu', text: '🔥 加熱使海水中的水變成水蒸氣跑走，無法蒸發的鹽分超過飽和後結晶析出。' },
+      { id: 'p_zuozhen', locId: 'zuozhen', text: '🌋 地下水流經含鹽地層溶解大量鹽分湧出（波美 5.5 度），煮乾後可析出鹽巴。' },
+      { id: 'p_poland', locId: 'poland', text: '⛪ 河流溶解岩石鹽分匯入古鹽湖，湖水蒸發結晶沉積後經地殼變動埋入地底。' }
+    ];
+
+    function renderStage3() {
+      // 渲染翻轉卡片
+      const grid = document.getElementById('s3FlipCardsGrid');
+      grid.innerHTML = s3Cases.map((c, idx) => `
+        <div onclick="flipS3Card(${idx})" id="s3-card-${idx}" data-flipped="false" class="cursor-pointer rounded-2xl p-4 bg-lab-50/70 hover:bg-lab-50 border-2 border-lab-200 transition shadow-2xs flex flex-col justify-between min-h-[185px]">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">${c.icon}</span>
+              <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-white text-lab-800 border border-lab-200">${c.frontTag}</span>
+            </div>
+            <h4 class="font-black text-slate-900 text-base">${c.title}</h4>
+            <p id="s3-card-body-${idx}" class="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed">${c.frontText}</p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-lab-200/70 text-xs font-black text-lab-700 flex items-center justify-between">
+            <span id="s3-card-hint-${idx}">🔄 點擊翻面看科學原理</span>
+            <span>✨</span>
+          </div>
+        </div>
+      `).join('');
+
+      renderS3MatchingCols();
+    }
+
+    function flipS3Card(idx) {
+      playSound('click');
+      const card = document.getElementById(`s3-card-${idx}`);
+      const body = document.getElementById(`s3-card-body-${idx}`);
+      const hint = document.getElementById(`s3-card-hint-${idx}`);
+      const isFlipped = card.dataset.flipped === 'true';
+      const item = s3Cases[idx];
+
+      if (!isFlipped) {
+        card.dataset.flipped = 'true';
+        card.className = 'cursor-pointer rounded-2xl p-4 bg-amber-50 border-2 border-amber-400 transition shadow-xs flex flex-col justify-between min-h-[185px]';
+        body.textContent = item.backText;
+        body.className = 'text-xs sm:text-sm text-amber-950 font-bold mt-2 leading-relaxed';
+        hint.textContent = '🔄 點擊翻回現象描述';
+      } else {
+        card.dataset.flipped = 'false';
+        card.className = 'cursor-pointer rounded-2xl p-4 bg-lab-50/70 hover:bg-lab-50 border-2 border-lab-200 transition shadow-2xs flex flex-col justify-between min-h-[185px]';
+        body.textContent = item.frontText;
+        body.className = 'text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed';
+        hint.textContent = '🔄 點擊翻面看科學原理';
+      }
+    }
+
+    function renderS3MatchingCols() {
+      const pCol = document.getElementById('s3PrinciplesCol');
+      const lCol = document.getElementById('s3LocationsCol');
+      const matchedPIds = new Set(Object.values(labState.s3.matched));
+
+      pCol.innerHTML = s3Principles.map(p => {
+        const done = matchedPIds.has(p.id);
+        const selected = labState.s3.selectedPrincipleId === p.id;
+        let cls = 'p-3.5 rounded-2xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer ';
+        if (done) cls += 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-60 cursor-default';
+        else if (selected) cls += 'bg-amber-100 border-amber-500 text-amber-950 ring-2 ring-amber-300 shadow-xs';
+        else cls += 'bg-white border-slate-200 hover:border-amber-400 text-slate-800';
+
+        return `<div onclick="${done ? '' : `pickS3Principle('${p.id}')`}" class="${cls}">${p.text} ${done ? '✅' : ''}</div>`;
+      }).join('');
+
+      lCol.innerHTML = s3Cases.map(loc => {
+        const mPid = labState.s3.matched[loc.id];
+        const mObj = s3Principles.find(x => x.id === mPid);
+        let cls = 'p-3.5 rounded-2xl border-2 transition cursor-pointer ';
+        if (mObj) cls += 'bg-emerald-50 border-emerald-400';
+        else if (labState.s3.selectedPrincipleId) cls += 'bg-lab-50 border-dashed border-lab-400 hover:bg-lab-100';
+        else cls += 'bg-slate-50 border-dashed border-slate-300';
+
+        return `
+          <div onclick="dropS3ToLoc('${loc.id}')" class="${cls}">
+            <div class="flex items-center justify-between font-black text-sm text-slate-900">
+              <span>${loc.icon} ${loc.title}</span>
+              <span class="text-xs ${mObj ? 'text-emerald-700' : 'text-slate-400'}">${mObj ? '✅ 配對成功' : '點擊放入原理'}</span>
+            </div>
+            ${mObj ? `<div class="mt-1.5 text-xs text-emerald-900 bg-white p-2 rounded-xl border border-emerald-200">${mObj.text}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pickS3Principle(pid) {
+      playSound('click');
+      labState.s3.selectedPrincipleId = labState.s3.selectedPrincipleId === pid ? null : pid;
+      renderS3MatchingCols();
+    }
+
+    function dropS3ToLoc(locId) {
+      if (labState.s3.matched[locId]) return;
+      const pid = labState.s3.selectedPrincipleId;
+      if (!pid) {
+        showToast('請先點選左側的一張「溶解與析出原理卡」喔！');
+        return;
+      }
+      const pObj = s3Principles.find(x => x.id === pid);
+      const fb = document.getElementById('s3FeedbackBanner');
+      if (pObj && pObj.locId === locId) {
+        playSound('ok');
+        labState.s3.matched[locId] = pid;
+        labState.s3.selectedPrincipleId = null;
+        fb.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-black bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = '🎉 配對正確！';
+        fb.classList.remove('hidden');
+        renderS3MatchingCols();
+
+        if (Object.keys(labState.s3.matched).length === 4) {
+          playSound('win');
+          labState.done.s3 = true;
+          syncProgress();
+          document.getElementById('s3CompleteBox').classList.remove('hidden');
+        }
+      } else {
+        playSound('no');
+        fb.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-black bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = '🤔 再想一下喔！可以翻開上方的知識卡確認每個地點的特徵！';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function resetStage3() {
+      playSound('click');
+      labState.s3 = { selectedPrincipleId: null, matched: {} };
+      document.getElementById('s3FeedbackBanner').classList.add('hidden');
+      renderS3MatchingCols();
+    }
+
+    // ==================== 關卡四：波美比重計浮力實驗室 ====================
+    const s4Beakers = [
+      {
+        id: 'pure',
+        name: '純水',
+        deg: 0.0,
+        floatY: 38,
+        color: '#e0f2fe',
+        note: '純水中沒有溶解鹽分，密度最小、浮力最小，波美比重計沉在 0.0 度！'
+      },
+      {
+        id: 'seawater',
+        name: '七股海水',
+        deg: 3.5,
+        floatY: 22,
+        color: '#7dd3fc',
+        note: '七股海水含鹽約 3%～4%，比純水提供更大的浮力，比重計浮到 3.5 度！'
+      },
+      {
+        id: 'mudwater',
+        name: '左鎮泥火山清澈鹽水',
+        deg: 5.5,
+        floatY: 8,
+        color: '#cbd5e1',
+        note: '左鎮泥火山清澈鹽水溶解了更多地層鹽分，浮力比海水更大，讀數高達 5.5 度！'
+      },
+      {
+        id: 'saturated',
+        name: '飽和濃鹽水',
+        deg: 25.0,
+        floatY: -22,
+        color: '#fef08a',
+        note: '飽和濃鹽水溶解了滿滿的鹽巴，密度與浮力最大，把比重計高高頂起至 25.0 度！'
+      }
+    ];
+
+    function renderStage4() {
+      const container = document.getElementById('s4BeakerBtns');
+      container.innerHTML = s4Beakers.map(b => {
+        const measured = labState.s4.measured.has(b.id);
+        return `
+          <button onclick="testS4Beaker('${b.id}')" class="p-3 rounded-2xl border-2 text-center transition ${
+            measured ? 'bg-purple-50 border-purple-400 text-purple-950' : 'bg-white border-slate-200 hover:border-purple-400 text-slate-800'
+          }">
+            <div class="text-xl mb-1">🧪</div>
+            <div class="text-xs sm:text-sm font-black">${b.name}</div>
+            <div class="text-[11px] font-bold mt-0.5 ${measured ? 'text-purple-700' : 'text-slate-400'}">
+              ${measured ? `讀數：${b.deg.toFixed(1)} °Bé` : '點擊放入測量'}
+            </div>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('s4MeasuredCounter').textContent = `已測量 ${labState.s4.measured.size} / 4 杯`;
+    }
+
+    function testS4Beaker(id) {
+      playSound('click');
+      const b = s4Beakers.find(x => x.id === id);
+      if (!b) return;
+      labState.s4.measured.add(id);
+
+      document.getElementById('s4HydroFloat').style.setProperty('--hydro-y', `${b.floatY}px`);
+      document.getElementById('s4LiquidFill').setAttribute('fill', b.color);
+      document.getElementById('s4CurrentNameBadge').textContent = `目前測量：${b.name}`;
+      document.getElementById('s4DegreeText').textContent = `${b.deg.toFixed(1)} °Bé`;
+      document.getElementById('s4NoteText').textContent = b.note;
+
+      // 同步拉桿
+      document.getElementById('s4CustomSlider').value = b.deg;
+      document.getElementById('s4SliderValText').textContent = `波美度：${b.deg.toFixed(1)} °Bé（${b.name}）`;
+
+      renderStage4();
+    }
+
+    function onS4SliderChange(val) {
+      const deg = parseFloat(val);
+      // 線性對應 floatY: 0° -> 38px, 25° -> -22px
+      const floatY = Math.round(38 - (deg / 25) * 60);
+      document.getElementById('s4HydroFloat').style.setProperty('--hydro-y', `${floatY}px`);
+      document.getElementById('s4DegreeText').textContent = `${deg.toFixed(1)} °Bé`;
+      document.getElementById('s4CurrentNameBadge').textContent = '自由濃度調配模式';
+      document.getElementById('s4SliderValText').textContent = `波美度：${deg.toFixed(1)} °Bé`;
+    }
+
+    function answerS4Q1(choice) {
+      const fb = document.getElementById('s4FeedbackBox');
+      if (choice === 'mud') {
+        playSound('ok');
+        labState.s4.q1Ok = true;
+        document.getElementById('s4-q1-mud').classList.add('bg-emerald-100', 'border-emerald-500');
+        fb.className = 'p-3.5 rounded-2xl text-xs sm:text-sm font-black bg-emerald-100 text-emerald-950 border border-emerald-300';
+        fb.textContent = '✅ 問題 A 答對了！5.5° 大於 3.5°，代表左鎮泥火山鹽水溶解了更多鹽分！';
+        fb.classList.remove('hidden');
+        checkS4AllDone();
+      } else {
+        playSound('no');
+        fb.className = 'p-3.5 rounded-2xl text-xs sm:text-sm font-black bg-rose-100 text-rose-950 border border-rose-300';
+        fb.textContent = '❌ 比較上面兩杯的波美度讀數看看（3.5° vs 5.5°），浮得越高的那杯越鹹喔！';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function answerS4Q2(choice) {
+      const fb = document.getElementById('s4FeedbackBox');
+      if (choice === 'density') {
+        playSound('ok');
+        labState.s4.q2Ok = true;
+        document.getElementById('s4-q2-density').classList.add('bg-emerald-100', 'border-emerald-500');
+        fb.className = 'p-3.5 rounded-2xl text-xs sm:text-sm font-black bg-emerald-100 text-emerald-950 border border-emerald-300';
+        fb.textContent = '✅ 問題 B 答對了！溶解的鹽越多，水溶液密度與浮力越大，比重計就浮得越高！';
+        fb.classList.remove('hidden');
+        checkS4AllDone();
+      } else {
+        playSound('no');
+        fb.className = 'p-3.5 rounded-2xl text-xs sm:text-sm font-black bg-rose-100 text-rose-950 border border-rose-300';
+        fb.textContent = '❌ 玻璃比重計本身的重量不會變喔！是「水溶液的密度與浮力」變大了！';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function checkS4AllDone() {
+      if (labState.s4.q1Ok && labState.s4.q2Ok && !labState.done.s4) {
+        playSound('win');
+        labState.done.s4 = true;
+        syncProgress();
+        document.getElementById('s4CompleteBox').classList.remove('hidden');
+      }
+    }
+
+    // ==================== 關卡五：小小溶解科學家闖關認證 ====================
+    const s5Questions = [
+      {
+        q: '1. 把 4 公克的食鹽放進 100 公克的清水中完全溶解後，整杯食鹽水的總重量會是多少？',
+        options: ['100 公克（因為鹽巴消失不見了）', '104 公克（水重＋鹽重，溶解後重量不會減少）', '96 公克（鹽巴把水吃掉了）', '120 公克（鹽巴吸水變重了）'],
+        ans: 1,
+        exp: '【科學解析】鹽巴溶解時只是變成極小的粒子均勻分散在水中，物質依然存在，所以總重量等於 100g + 4g = 104g（質量守恆）！'
+      },
+      {
+        q: '2. 下列哪一種做法可以讓相同的粗鹽在水中「溶解得最快」？',
+        options: ['把粗鹽磨成細鹽、放進溫熱水中並用力攪拌', '把整塊大粗鹽放進冰水裡靜止不動', '把杯子蓋上蓋子放進冰箱', '減少杯子裡的水量'],
+        ans: 0,
+        exp: '【科學解析】「顆粒變細（增加接觸面積）」、「升高水溫」以及「攪拌」都能有效加快物質在水中的溶解速度！'
+      },
+      {
+        q: '3. 在 25°C 常溫下，100 mL 的水最多能溶解約 36 公克的食鹽。如果再多加 5 公克鹽並拼命攪拌，會發生什麼現象？',
+        options: ['5 公克鹽會立刻蒸發變成空氣', '水溶液已達到「飽和狀態」，多出來的 5 公克鹽會沉澱在杯底無法溶解', '整杯水會變成固體冰塊', '鹽巴會全部浮在水面上'],
+        ans: 1,
+        exp: '【科學解析】一定量的水在固定溫度下所能溶解的物質有最大上限，超過上限就稱為「飽和溶液」，多餘的鹽會沉澱在杯底！'
+      },
+      {
+        q: '4. 小兵在台南七股海邊取 200 c.c. 海水大火煮乾，最後鍋底留下約 6～7 公克白色鹽巴。這個過程運用了什麼科學原理？',
+        options: ['水受熱蒸發成水蒸氣跑走，溶解在水中的鹽無法蒸發而重新結晶析出', '火把水變成了白色鹽巴', '鍋子自己長出了鹽巴', '空氣中的灰塵掉進鍋子裡'],
+        ans: 0,
+        exp: '【科學解析】「蒸發結晶（析出）」是將溶解在水中的固體分離出來的重要方法，水變成水蒸氣離開，鹽分則留下來形成結晶！'
+      },
+      {
+        q: '5. 湘涵用「波美比重計」測量台南左鎮泥火山清澈鹽水（5.5 度）與七股海水（3.5 度），為什麼比重計在泥火山鹽水裡浮得比較高？',
+        options: ['因為泥火山的水比較燙', '因為泥火山鹽水溶解的鹽分更多、密度更大，產生的向上浮力也越大', '因為比重計壞掉了', '因為泥火山的水裡面有氣球'],
+        ans: 1,
+        exp: '【科學解析】水溶液溶解的鹽分越多，密度越大、浮力就越大，因此波美比重計浮得越高、刻度讀數也越大！'
+      }
+    ];
+
+    function renderStage5() {
+      const container = document.getElementById('s5QuizList');
+      container.innerHTML = s5Questions.map((item, idx) => {
+        const solved = !!labState.s5.solved[idx];
+        return `
+          <div class="p-5 rounded-2xl border-2 transition ${solved ? 'bg-emerald-50/50 border-emerald-300' : 'bg-slate-50/70 border-slate-200'}">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <h4 class="font-black text-slate-900 text-base sm:text-lg leading-snug">${item.q}</h4>
+              ${solved ? '<span class="shrink-0 text-xs font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">✅ 答對</span>' : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${item.options.map((opt, oIdx) => `
+                <button onclick="answerS5(${idx}, ${oIdx})" class="text-left p-3.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${
+                  solved && oIdx === item.ans
+                    ? 'bg-emerald-600 text-white border-emerald-700'
+                    : 'bg-white hover:bg-lab-50 text-slate-800 border-slate-200'
+                }">
+                  ${String.fromCharCode(65 + oIdx)}. ${opt}
+                </button>
+              `).join('')}
+            </div>
+            <div id="s5-fb-${idx}" class="${solved ? '' : 'hidden'} mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-bold leading-relaxed ${
+              solved ? 'bg-emerald-100 text-emerald-950 border border-emerald-300' : ''
+            }">
+              ${solved ? item.exp : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerS5(qIdx, oIdx) {
+      const item = s5Questions[qIdx];
+      const fb = document.getElementById(`s5-fb-${qIdx}`);
+      if (oIdx === item.ans) {
+        playSound('ok');
+        labState.s5.solved[qIdx] = true;
+        renderStage5();
+        const cnt = Object.keys(labState.s5.solved).length;
+        document.getElementById('s5ScoreCounter').textContent = `答對題數：${cnt} / 5 題`;
+        if (cnt === 5) {
+          playSound('win');
+          labState.done.s5 = true;
+          syncProgress();
+          unlockS5Certificate();
+        }
+      } else {
+        playSound('no');
+        fb.className = 'mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-black bg-rose-100 text-rose-950 border border-rose-300';
+        fb.textContent = '❌ 這個選項不太正確喔，回想一下剛才四個實驗室的發現，再選一次看看！';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function unlockS5Certificate() {
+      const wrap = document.getElementById('s5CertWrapper');
+      wrap.classList.remove('hidden');
+      const d = new Date();
+      document.getElementById('certOutDate').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function applyCertInfo() {
+      playSound('ok');
+      const cls = document.getElementById('certInputClass').value.trim();
+      const name = document.getElementById('certInputName').value.trim();
+      document.getElementById('certOutClass').textContent = cls || '國小中年級';
+      document.getElementById('certOutName').textContent = name || '小小科學家';
+      showToast('✨ 證書姓名已更新！可以點擊「列印證書」或截圖保存喔！');
+    }
+
+    // ==================== 頁面啟動初始化 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderS1Visuals();
+      renderStage3();
+      renderStage4();
+      renderStage5();
+      syncProgress();
+    });
+  </script>
+</body>
+</html>
